@@ -73,3 +73,21 @@ describe("Unique event code", () => {
     expect(res.status).toBe(409);
   });
 });
+
+
+describe("GET /api/events", () => {
+  it("lists only upcoming events", async () => {
+    await mongoose.model("Event").create([
+      event,
+      { ...event, eventCode: "OLD001", dateTime: "2020-01-01T10:00:00.000Z" },
+    ]);
+
+    const res = await request(app)
+      .get("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("user")}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].eventCode).toBe("EVT001");
+  });
+});
