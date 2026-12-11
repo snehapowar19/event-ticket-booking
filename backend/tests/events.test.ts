@@ -54,3 +54,21 @@ describe("POST /api/events", () => {
     expect(res.status).toBe(201);
   });
 });
+
+describe("Unique event code", () => {
+  beforeAll(async () => {
+    await mongoose.model("Event").init(); // wait for indexes
+  });
+
+  it("rejects a duplicate event code", async () => {
+    const admin = `Bearer ${tokenFor("admin")}`;
+    await request(app).post("/api/events").set("Authorization", admin).send(event);
+
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", admin)
+      .send(event);
+
+    expect(res.status).toBe(409);
+  });
+});
