@@ -40,3 +40,17 @@ describe("POST /api/auth/register", () => {
     expect(res.status).toBe(409);
   });
 });
+
+describe("POST /api/auth/login", () => {
+  it("logs in a registered user and returns a token", async () => {
+    const user = { name: "Test", email: "test@example.com", password: "Secret123" };
+    await request(app).post("/api/auth/register").send(user);
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: user.email, password: user.password });
+
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeDefined();
+  });
+});
