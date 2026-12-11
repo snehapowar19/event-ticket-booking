@@ -17,3 +17,12 @@ eventsRouter.post("/", requireAuth, requireAdmin, async (req, res) => {
     throw err;
   }
 });
+
+
+// Any logged-in user can see events that have not started yet
+eventsRouter.get("/", requireAuth, async (_req, res) => {
+  const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({
+    dateTime: 1,
+  });
+  res.status(200).json(events);
+});
