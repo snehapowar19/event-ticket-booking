@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { User } from "../models/User";
@@ -21,4 +22,24 @@ authRouter.post("/register", async (req, res) => {
     }
     throw err;
   }
+});
+
+authRouter.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email: String(email) });
+
+  // Same message for both mistakes, so nobody can guess which emails exist
+  if (!user || !(await bcrypt.compare(String(password), user.password))) {
+    res.status(401).json({ message: "Invalid email or password" });
+    return;
+  }
+
+  // The token proves who the user is on later requests
+  const token = jwt.sign(
+    { id: user.id, role: user.role },
+    process.env.JWT_SECRET!,
+    { expiresIn: "1d" }
+  );
+
+  res.status(200).json({ token });
 });
