@@ -1,0 +1,56 @@
+import "dotenv/config";
+import mongoose from "mongoose";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import { app } from "../src/app";
+
+jest.setTimeout(20000);
+
+const tokenFor = (role: "user" | "admin") =>
+  jwt.sign(
+    { id: new mongoose.Types.ObjectId().toString(), role },
+    process.env.JWT_SECRET!
+  );
+
+const event = {
+  eventCode: "EVT001",
+  name: "Music Night",
+  venue: "Kolhapur Hall",
+  category: "concert",
+  dateTime: "2030-01-15T18:00:00.000Z",
+  price: 500,
+  seatsAvailable: 100,
+};
+
+beforeAll(async () => {
+  await mongoose.connect(process.env.MONGO_URI_TEST!);
+});
+beforeEach(async () => {
+  await mongoose.connection.collection("events").deleteMany({});
+});
+afterAll(async () => {
+  await mongoose.disconnect();
+});
+
+describe("POST /api/events", () => {
+  it("rejects a request without a token", async () => {
+    const res = await request(app).post("/api/events").send(event);
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a normal user", async () => {
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send(event);
+    expect(res.status).toBe(403);
+  });
+
+  it("lets an admin add an event", async () => {
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send(event);
+    expect(res.status).toBe(201);
+  });
+});
