@@ -9,6 +9,7 @@ jest.setTimeout(20000);
 // Connect to the test database before the tests
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGO_URI_TEST!);
+  await User.init(); // wait until the unique email index is ready
 });
 
 // Start each test with no users
@@ -28,5 +29,14 @@ describe("POST /api/auth/register", () => {
       .send({ name: "Test", email: "test@example.com", password: "Secret123" });
 
     expect(res.status).toBe(201);
+  });
+
+  it("rejects a duplicate email", async () => {
+    const user = { name: "Test", email: "test@example.com", password: "Secret123" };
+    await request(app).post("/api/auth/register").send(user);
+
+    const res = await request(app).post("/api/auth/register").send(user);
+
+    expect(res.status).toBe(409);
   });
 });
