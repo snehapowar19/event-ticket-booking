@@ -57,7 +57,8 @@ describe("POST /api/events", () => {
 
 describe("Unique event code", () => {
   beforeAll(async () => {
-    await mongoose.model("Event").init(); // wait for indexes
+    await mongoose.connection.collection("events").deleteMany({});
+    await mongoose.model("Event").syncIndexes(); // create the unique index
   });
 
   it("rejects a duplicate event code", async () => {

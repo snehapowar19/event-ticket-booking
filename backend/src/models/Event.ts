@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
 
 const eventSchema = new Schema({
-  eventCode: { type: String, required: true },
+  eventCode: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   venue: { type: String, required: true },
   category: { type: String, required: true },
