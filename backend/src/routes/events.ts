@@ -1,3 +1,4 @@
+import { Booking } from "../models/Booking";
 import mongoose from "mongoose";
 import { Router } from "express";
 import { Event } from "../models/Event";
@@ -109,4 +110,63 @@ eventsRouter.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
     return;
   }
   res.status(204).send();
+});
+
+
+// Logged-in user: book tickets for an event
+eventsRouter.post("/:id/book", requireAuth, async (req, res) => {
+  const { id } = req.params;
+  const { tickets } = req.body;
+
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+
+  // Must be a whole number of at least 1 (strings, decimals and null fail)
+  if (!Number.isInteger(tickets) || tickets < 1) {
+    res.status(400).json({ message: "Tickets must be a whole number of at least 1" });
+    return;
+  }
+
+  // Check and reduce the seats in ONE step, so two people
+  // can never take the same last seats
+  const event = await Event.findOneAndUpdate(
+    {
+      _id: id,
+      dateTime: { $gt: new Date() },
+      seatsAvailable: { $gte: tickets },
+    },
+    { $inc: { seatsAvailable: -tickets } },
+    { new: true }
+  );
+
+  // Booking was not possible: find out why, to give a clear message
+  if (!event) {
+    const existing = await Event.findById(id);
+    if (!existing) {
+      res.status(404).json({ message: "Event not found" });
+      return;
+    }
+    if (existing.dateTime <= new Date()) {
+      res.status(400).json({ message: "This event has already started" });
+      return;
+    }
+    res.status(400).json({ message: "Not enough seats available" });
+    return;
+  }
+
+  try {
+    const booking = await Booking.create({
+      user: res.locals.user.id,
+      event: event._id,
+      tickets,
+      totalPrice: event.price * tickets,
+    });
+    res.status(201).json(booking);
+  } catch (err) {
+    // Saving the booking failed, so give the seats back
+    await Event.updateOne({ _id: event._id }, { $inc: { seatsAvailable: tickets } });
+    throw err;
+  }
 });
