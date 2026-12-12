@@ -26,3 +26,42 @@ eventsRouter.get("/", requireAuth, async (_req, res) => {
   });
   res.status(200).json(events);
 });
+
+
+// Makes user text safe to use inside a regular expression
+const escapeRegex = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Search by name, venue, category, date range and price range
+eventsRouter.get("/search", requireAuth, async (req, res) => {
+  const { name, venue, category, from, to, minPrice, maxPrice } = req.query;
+  const filter: Record<string, unknown> = {};
+
+  // Partial, case-insensitive matches
+  if (name) filter.name = new RegExp(escapeRegex(String(name)), "i");
+  if (venue) filter.venue = new RegExp(escapeRegex(String(venue)), "i");
+  if (category) filter.category = new RegExp(`^${escapeRegex(String(category))}$`, "i");
+
+  // Date range: "to" includes the whole last day
+  if (from || to) {
+    const dateTime: Record<string, Date> = {};
+    if (from) dateTime.$gte = new Date(String(from));
+    if (to) {
+      const end = new Date(String(to));
+      end.setUTCHours(23, 59, 59, 999);
+      dateTime.$lte = end;
+    }
+    filter.dateTime = dateTime;
+  }
+
+  // Price range
+  if (minPrice || maxPrice) {
+    const price: Record<string, number> = {};
+    if (minPrice) price.$gte = Number(minPrice);
+    if (maxPrice) price.$lte = Number(maxPrice);
+    filter.price = price;
+  }
+
+  const events = await Event.find(filter).sort({ dateTime: 1 });
+  res.status(200).json(events);
+});
