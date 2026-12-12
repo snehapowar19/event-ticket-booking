@@ -1,11 +1,9 @@
-const { createDefaultPreset } = require("ts-jest");
-
-const tsJestTransformCfg = createDefaultPreset().transform;
-
-/** @type {import("jest").Config} **/
+/** @type {import('ts-jest').JestConfigWithTsJest} **/
 module.exports = {
   testEnvironment: "node",
   transform: {
-    ...tsJestTransformCfg,
+    "^.+\\.tsx?$": ["ts-jest", {}],
   },
+  // Measure coverage only for the API code, not the start-up scripts
+  collectCoverageFrom: ["src/**/*.ts", "!src/server.ts", "!src/seedAdmin.ts"],
 };
