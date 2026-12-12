@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "dev": "tsx watch src/server.ts",
+    "seed": "tsx src/seedAdmin.ts"
   },
   "keywords": [],
   "author": "",
