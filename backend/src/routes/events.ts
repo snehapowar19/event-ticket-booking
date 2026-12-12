@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Router } from "express";
 import { Event } from "../models/Event";
 import { requireAuth, requireAdmin } from "../middleware/auth";
@@ -64,4 +65,48 @@ eventsRouter.get("/search", requireAuth, async (req, res) => {
 
   const events = await Event.find(filter).sort({ dateTime: 1 });
   res.status(200).json(events);
+});
+
+
+// Admin: update an event's details
+eventsRouter.put("/:id", requireAuth, requireAdmin, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+
+  try {
+    const event = await Event.findByIdAndUpdate(req.params.id, req.body, {
+      new: true, // return the updated event
+      runValidators: true,
+    });
+
+    if (!event) {
+      res.status(404).json({ message: "Event not found" });
+      return;
+    }
+    res.status(200).json(event);
+  } catch (err) {
+    // 11000 is MongoDB's "duplicate value" error
+    if ((err as { code?: number }).code === 11000) {
+      res.status(409).json({ message: "Event code already exists" });
+      return;
+    }
+    throw err;
+  }
+});
+
+// Admin: delete an event
+eventsRouter.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+
+  const event = await Event.findByIdAndDelete(req.params.id);
+  if (!event) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+  res.status(204).send();
 });
