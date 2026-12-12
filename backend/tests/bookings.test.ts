@@ -132,3 +132,36 @@ describe("POST /api/events/:id/add-seats", () => {
     }
   );
 });
+
+
+describe("GET /api/bookings/me", () => {
+  it("returns only the logged-in user's bookings", async () => {
+    const saved = await Event.create(eventData);
+    const me = new mongoose.Types.ObjectId();
+    const someoneElse = new mongoose.Types.ObjectId();
+
+    await mongoose.model("Booking").create([
+      { user: me, event: saved._id, tickets: 2, totalPrice: 1000 },
+      { user: someoneElse, event: saved._id, tickets: 1, totalPrice: 500 },
+    ]);
+
+    const token = jwt.sign(
+      { id: me.toString(), role: "user" },
+      process.env.JWT_SECRET!
+    );
+
+    const res = await request(app)
+      .get("/api/bookings/me")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].tickets).toBe(2);
+  });
+
+  it("rejects a request without a token", async () => {
+    const res = await request(app).get("/api/bookings/me");
+
+    expect(res.status).toBe(401);
+  });
+});
