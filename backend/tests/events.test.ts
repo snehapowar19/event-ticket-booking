@@ -91,3 +91,39 @@ describe("GET /api/events", () => {
     expect(res.body[0].eventCode).toBe("EVT001");
   });
 });
+
+describe("GET /api/events/search", () => {
+  const search = (query: string) =>
+    request(app)
+      .get(`/api/events/search?${query}`)
+      .set("Authorization", `Bearer ${tokenFor("user")}`);
+
+  beforeEach(async () => {
+    await mongoose.model("Event").create([
+      event,
+      {
+        ...event,
+        eventCode: "EVT002",
+        name: "Tech Summit",
+        venue: "Pune Centre",
+        category: "conference",
+        dateTime: "2030-06-20T10:00:00.000Z",
+        price: 2000,
+      },
+    ]);
+  });
+
+  it.each([
+    ["name=music", "EVT001"],
+    ["venue=pune", "EVT002"],
+    ["category=conference", "EVT002"],
+    ["from=2030-06-01&to=2030-06-30", "EVT002"],
+    ["minPrice=100&maxPrice=600", "EVT001"],
+  ])("filters by %s", async (query, code) => {
+    const res = await search(query);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].eventCode).toBe(code);
+  });
+});
