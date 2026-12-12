@@ -1,0 +1,35 @@
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+PASS tests/bookings.test.ts (17.742 s)
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:10692) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+PASS tests/events.test.ts
+PASS tests/auth.test.ts
+----------------|---------|----------|---------|---------|---------------------------------------------------------------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                         
+----------------|---------|----------|---------|---------|---------------------------------------------------------------------------
+All files       |    83.9 |    71.11 |     100 |   83.24 |                                                                           
+ src            |     100 |      100 |     100 |     100 |                                                                           
+  app.ts        |     100 |      100 |     100 |     100 |                                                                           
+ src/middleware |     100 |      100 |     100 |     100 |                                                                           
+  auth.ts       |     100 |      100 |     100 |     100 |                                                                           
+ src/models     |     100 |      100 |     100 |     100 |                                                                           
+  Booking.ts    |     100 |      100 |     100 |     100 |                                                                           
+  Event.ts      |     100 |      100 |     100 |     100 |                                                                           
+  User.ts       |     100 |      100 |     100 |     100 |                                                                           
+ src/routes     |    80.7 |    69.04 |     100 |      80 |                                                                           
+  auth.ts       |   86.95 |       75 |     100 |   86.95 | 23,33-34                                                                  
+  bookings.ts   |      75 |    42.85 |     100 |      75 | 23-24,29-30,47-48,63-64,75-76                                             
+  events.ts     |   81.48 |    74.19 |     100 |   80.39 | 19,75-76,86-87,96,103-104,109-110,122-123,148-149,169-170,181-182,198-199 
+----------------|---------|----------|---------|---------|---------------------------------------------------------------------------
+
+Test Suites: 3 passed, 3 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        25.214 s
+Ran all test suites.
