@@ -1,3 +1,4 @@
+import AdminPage from "./pages/AdminPage";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import AuthPage from "./pages/AuthPage";
@@ -13,6 +14,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route element={<ProtectedLayout />}>
             <Route path="/" element={<EventsPage />} />
+              <Route path="/admin" element={<AdminPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
