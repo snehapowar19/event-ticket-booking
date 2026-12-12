@@ -1,3 +1,4 @@
+import MyBookingsPage from "./pages/MyBookingsPage";
 import AdminPage from "./pages/AdminPage";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
@@ -15,6 +16,7 @@ export default function App() {
           <Route element={<ProtectedLayout />}>
             <Route path="/" element={<EventsPage />} />
               <Route path="/admin" element={<AdminPage />} />
+                <Route path="/bookings" element={<MyBookingsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

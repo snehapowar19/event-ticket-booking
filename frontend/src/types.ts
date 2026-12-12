@@ -8,3 +8,12 @@ export type EventItem = {
   price: number;
   seatsAvailable: number;
 };
+
+export type Booking = {
+  _id: string;
+  event: EventItem | null; // null if the admin deleted the event
+  tickets: number;
+  totalPrice: number;
+  bookedAt: string;
+  status: "confirmed" | "cancelled";
+};

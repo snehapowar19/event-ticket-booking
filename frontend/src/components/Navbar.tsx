@@ -15,6 +15,7 @@ export default function Navbar() {
         <span className="text-xl font-bold">🎟️ Event Booking</span>
         <nav className="flex flex-wrap items-center gap-1">
           <NavLink to="/" end className={linkClass}>Events</NavLink>
+          <NavLink to="/bookings" className={linkClass}>My Bookings</NavLink>
           {user?.role === "admin" && (
             <NavLink to="/admin" className={linkClass}>Admin</NavLink>
           )}
