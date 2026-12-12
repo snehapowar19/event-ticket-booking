@@ -165,3 +165,67 @@ describe("GET /api/bookings/me", () => {
     expect(res.status).toBe(401);
   });
 });
+
+
+describe("POST /api/bookings/:id/cancel", () => {
+  const Booking = mongoose.model("Booking");
+  const owner = new mongoose.Types.ObjectId();
+
+  const cancel = (bookingId: string, userId: mongoose.Types.ObjectId) =>
+    request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set(
+        "Authorization",
+        `Bearer ${jwt.sign({ id: userId.toString(), role: "user" }, process.env.JWT_SECRET!)}`
+      );
+
+  // An event where 2 of the 100 seats are already booked
+  const setup = async (dateTime = eventData.dateTime) => {
+    const saved = await Event.create({ ...eventData, dateTime, seatsAvailable: 98 });
+    const booking = await Booking.create({
+      user: owner,
+      event: saved._id,
+      tickets: 2,
+      totalPrice: 1000,
+    });
+    return { saved, booking };
+  };
+
+  it("cancels the booking and returns the tickets to the seats", async () => {
+    const { saved, booking } = await setup();
+
+    const res = await cancel(booking.id, owner);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("cancelled");
+    expect(await seatsOf(saved.id)).toBe(100);
+  });
+
+  it("rejects cancelling someone else's booking", async () => {
+    const { saved, booking } = await setup();
+
+    const res = await cancel(booking.id, new mongoose.Types.ObjectId());
+
+    expect(res.status).toBe(403);
+    expect(await seatsOf(saved.id)).toBe(98);
+  });
+
+  it("rejects cancelling the same booking twice", async () => {
+    const { saved, booking } = await setup();
+    await cancel(booking.id, owner);
+
+    const res = await cancel(booking.id, owner);
+
+    expect(res.status).toBe(400);
+    expect(await seatsOf(saved.id)).toBe(100); // not 102
+  });
+
+  it("rejects cancelling after the event has started", async () => {
+    const { saved, booking } = await setup("2020-01-01T10:00:00.000Z");
+
+    const res = await cancel(booking.id, owner);
+
+    expect(res.status).toBe(400);
+    expect(await seatsOf(saved.id)).toBe(98);
+  });
+});
