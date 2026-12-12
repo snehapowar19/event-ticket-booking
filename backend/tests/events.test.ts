@@ -127,3 +127,53 @@ describe("GET /api/events/search", () => {
     expect(res.body[0].eventCode).toBe(code);
   });
 });
+
+
+describe("PUT and DELETE /api/events/:id", () => {
+  const Event = mongoose.model("Event");
+  const admin = () => `Bearer ${tokenFor("admin")}`;
+
+  it("lets an admin update an event", async () => {
+    const saved = await Event.create(event);
+
+    const res = await request(app)
+      .put(`/api/events/${saved.id}`)
+      .set("Authorization", admin())
+      .send({ name: "New Name" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe("New Name");
+  });
+
+  it("rejects an update to a code another event uses", async () => {
+    await Event.create(event);
+    const other = await Event.create({ ...event, eventCode: "EVT002" });
+
+    const res = await request(app)
+      .put(`/api/events/${other.id}`)
+      .set("Authorization", admin())
+      .send({ eventCode: "EVT001" });
+
+    expect(res.status).toBe(409);
+  });
+
+  it("lets an admin delete an event", async () => {
+    const saved = await Event.create(event);
+
+    const res = await request(app)
+      .delete(`/api/events/${saved.id}`)
+      .set("Authorization", admin());
+
+    expect(res.status).toBe(204);
+  });
+
+  it("rejects a normal user deleting an event", async () => {
+    const saved = await Event.create(event);
+
+    const res = await request(app)
+      .delete(`/api/events/${saved.id}`)
+      .set("Authorization", `Bearer ${tokenFor("user")}`);
+
+    expect(res.status).toBe(403);
+  });
+});
