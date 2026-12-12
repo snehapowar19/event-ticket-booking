@@ -87,3 +87,48 @@ describe("POST /api/events/:id/book", () => {
     expect(await seatsOf(saved.id)).toBe(100);
   });
 });
+
+
+describe("POST /api/events/:id/add-seats", () => {
+  const tokenFor = (role: "user" | "admin") =>
+    jwt.sign(
+      { id: new mongoose.Types.ObjectId().toString(), role },
+      process.env.JWT_SECRET!
+    );
+
+  const addSeats = (eventId: string, body: object, role: "user" | "admin") =>
+    request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set("Authorization", `Bearer ${tokenFor(role)}`)
+      .send(body);
+
+  it("lets an admin add seats", async () => {
+    const saved = await Event.create(eventData);
+
+    const res = await addSeats(saved.id, { seats: 50 }, "admin");
+
+    expect(res.status).toBe(200);
+    expect(await seatsOf(saved.id)).toBe(150);
+  });
+
+  it("rejects a normal user", async () => {
+    const saved = await Event.create(eventData);
+
+    const res = await addSeats(saved.id, { seats: 50 }, "user");
+
+    expect(res.status).toBe(403);
+    expect(await seatsOf(saved.id)).toBe(100);
+  });
+
+  it.each([[0], [-5], [2.5], ["50"]])(
+    "rejects %j seats and keeps the seats unchanged",
+    async (seats) => {
+      const saved = await Event.create(eventData);
+
+      const res = await addSeats(saved.id, { seats }, "admin");
+
+      expect(res.status).toBe(400);
+      expect(await seatsOf(saved.id)).toBe(100);
+    }
+  );
+});
