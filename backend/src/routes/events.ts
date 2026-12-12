@@ -170,3 +170,33 @@ eventsRouter.post("/:id/book", requireAuth, async (req, res) => {
     throw err;
   }
 });
+
+
+// Admin: add seats to an event
+eventsRouter.post("/:id/add-seats", requireAuth, requireAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { seats } = req.body;
+
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+
+  // Must be a whole number of at least 1
+  if (!Number.isInteger(seats) || seats < 1) {
+    res.status(400).json({ message: "Seats must be a whole number of at least 1" });
+    return;
+  }
+
+  const event = await Event.findByIdAndUpdate(
+    id,
+    { $inc: { seatsAvailable: seats } },
+    { new: true }
+  );
+
+  if (!event) {
+    res.status(404).json({ message: "Event not found" });
+    return;
+  }
+  res.status(200).json(event);
+});
